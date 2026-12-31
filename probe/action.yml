@@ -1,0 +1,14 @@
+name: RunWitness inert probe
+description: Print fixed lifecycle markers and optionally signal failure
+inputs:
+  fail:
+    description: End the main stage with status one
+    default: 'false'
+  wait:
+    description: Hold the main stage for the bounded cancellation test
+    default: 'false'
+runs:
+  using: node24
+  pre: pre.js
+  main: main.js
+  post: post.js

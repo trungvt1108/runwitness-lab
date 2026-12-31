@@ -1,0 +1,9 @@
+name: RunWitness inert composite
+description: Exercise nested composite steps
+runs:
+  using: composite
+  steps:
+    - run: echo 'RunWitness synthetic composite'
+      shell: bash
+    - run: echo 'RunWitness synthetic nested step'
+      shell: bash
