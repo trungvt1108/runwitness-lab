@@ -1,0 +1,10 @@
+name: RunWitness lab reusable
+on:
+  workflow_call:
+permissions: {}
+jobs:
+  child:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: trungvt1108/runwitness-lab/probe@e8278af14e1e200cff784caff1dca7ca69a9520d

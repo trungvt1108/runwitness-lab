@@ -1,0 +1,65 @@
+name: RunWitness lab
+run-name: RunWitness lab ${{ inputs.mode }}
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        required: true
+        type: choice
+        options: [success, skip, failure, cancel, partial, full, matrix, composite, repeat, interrupt, revision]
+permissions: {}
+jobs:
+  probe:
+    if: ${{ !contains(fromJSON('["matrix","composite","repeat","interrupt","revision"]'), inputs.mode) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: echo 'RunWitness synthetic start'
+      - uses: trungvt1108/runwitness-lab/probe@e8278af14e1e200cff784caff1dca7ca69a9520d
+        if: inputs.mode != 'skip'
+        with:
+          fail: ${{ inputs.mode == 'failure' }}
+      - name: Wait for cancellation
+        if: inputs.mode == 'cancel'
+        run: sleep 120
+  retry:
+    if: inputs.mode == 'partial' || inputs.mode == 'full' || inputs.mode == 'revision'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: trungvt1108/runwitness-lab/probe@531aa0bad7cf4da04b74e687be54c34087d31651
+        with:
+          fail: ${{ inputs.mode == 'partial' && github.run_attempt == '1' }}
+  matrix:
+    if: inputs.mode == 'matrix'
+    strategy:
+      matrix:
+        lane: [one, two]
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: trungvt1108/runwitness-lab/probe@e8278af14e1e200cff784caff1dca7ca69a9520d
+  composite:
+    if: inputs.mode == 'composite'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: trungvt1108/runwitness-lab/composite@531aa0bad7cf4da04b74e687be54c34087d31651
+  repeat:
+    if: inputs.mode == 'repeat'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: trungvt1108/runwitness-lab/probe@e8278af14e1e200cff784caff1dca7ca69a9520d
+      - uses: trungvt1108/runwitness-lab/probe@531aa0bad7cf4da04b74e687be54c34087d31651
+      - name: Named repeat
+        uses: trungvt1108/runwitness-lab/probe@e8278af14e1e200cff784caff1dca7ca69a9520d
+  interrupt:
+    if: inputs.mode == 'interrupt'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Cancel during main
+        uses: trungvt1108/runwitness-lab/probe@e8278af14e1e200cff784caff1dca7ca69a9520d
+        with:
+          wait: 'true'

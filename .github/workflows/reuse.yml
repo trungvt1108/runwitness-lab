@@ -1,0 +1,7 @@
+name: RunWitness lab reuse
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  reuse:
+    uses: ./.github/workflows/call.yml
