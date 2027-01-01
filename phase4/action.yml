@@ -1,6 +1,9 @@
 name: Inert lifecycle witness
 description: Synthetic fixed messages
 inputs:
+  waitpost:
+    description: Bounded post cancellation window
+    default: 'false'
   fail:
     description: Simulate failure
     default: 'false'
