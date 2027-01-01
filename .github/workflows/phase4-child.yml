@@ -1,0 +1,13 @@
+name: Phase4 child
+on:
+  workflow_call:
+permissions: {}
+jobs:
+  child:
+    strategy:
+      matrix:
+        lane: [one, two]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: trungvt1108/runwitness-lab/phase4@4fbc38b06d0b2eeb5a9da18af51921189b62e936

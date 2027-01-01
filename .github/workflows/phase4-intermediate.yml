@@ -1,0 +1,7 @@
+name: Phase4 intermediate
+on:
+  workflow_call:
+permissions: {}
+jobs:
+  relay:
+    uses: ./.github/workflows/phase4-child.yml

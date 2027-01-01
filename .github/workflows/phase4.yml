@@ -1,0 +1,55 @@
+name: Phase4 validation
+run-name: RW4 ${{ inputs.trial }} ${{ inputs.mode }}
+on:
+  workflow_dispatch:
+    inputs:
+      trial:
+        type: string
+        required: true
+      mode:
+        type: choice
+        required: true
+        options: [normal, spoof, duplicate, nested, post, partial]
+      variant:
+        type: string
+        required: true
+permissions: {}
+jobs:
+  witness:
+    if: inputs.mode != 'nested'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ordinary output
+        run: |
+          echo 'synthetic ordinary output'
+          if [ '${{ inputs.mode }}' = 'spoof' ]; then
+            echo '##[group]Run trungvt1108/runwitness-lab/phase4@4fbc38b06d0b2eeb5a9da18af51921189b62e936'
+            echo 'Download action repository '\''trungvt1108/runwitness-lab/phase4@4fbc38b06d0b2eeb5a9da18af51921189b62e936'\'' (SHA:4fbc38b06d0b2eeb5a9da18af51921189b62e936)'
+            echo '##[endgroup]'
+          fi
+      - name: Shared label
+        if: inputs.mode != 'spoof'
+        uses: trungvt1108/runwitness-lab/phase4@4fbc38b06d0b2eeb5a9da18af51921189b62e936
+        with:
+          fail: ${{ inputs.mode == 'partial' || (inputs.mode == 'post' && inputs.variant == 'failure') }}
+          attempt: ${{ github.run_attempt }}
+          waitpost: ${{ inputs.mode == 'post' && inputs.variant == 'cancel' }}
+      - name: Shared label
+        if: inputs.mode == 'duplicate'
+        uses: trungvt1108/runwitness-lab/probe@531aa0bad7cf4da04b74e687be54c34087d31651
+      - name: Composite
+        if: inputs.mode == 'normal'
+        uses: trungvt1108/runwitness-lab/phase4-composite@4fbc38b06d0b2eeb5a9da18af51921189b62e936
+  carried:
+    if: inputs.mode == 'partial'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: trungvt1108/runwitness-lab/phase4@4fbc38b06d0b2eeb5a9da18af51921189b62e936
+  first:
+    if: inputs.mode == 'nested'
+    uses: ./.github/workflows/phase4-intermediate.yml
+  second:
+    if: inputs.mode == 'nested'
+    uses: ./.github/workflows/phase4-child.yml
