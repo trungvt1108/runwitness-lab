@@ -1,0 +1,7 @@
+name: Inert composite
+description: Fixed nested shell operation
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo 'RW4_ORACLE composite entered'
